@@ -4,7 +4,7 @@ import { Shatter, Typed, clamp01, setVar, smoothstep, useInView, useScrollFx, us
 const RUN = 56;
 
 /** `── 02 / stack ──` rule whose shards assemble around mid-screen and explode near the edges. */
-function Divider({ index, label }: { index: string; label: string }) {
+function Divider({ index, label, draw }: { index: string; label: string; draw: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const seeds = useShardSeeds(RUN * 2, 0.8, label);
 
@@ -20,8 +20,9 @@ function Divider({ index, label }: { index: string; label: string }) {
     setVar(el, "--s", s);
   });
 
+  // ~110 decorative spans per rule: drawn only once the section nears the viewport, to keep first load light
   const run = (from: number) =>
-    seeds.slice(from, from + RUN).map((st, i) => (
+    draw && seeds.slice(from, from + RUN).map((st, i) => (
       <span key={i} className="sh-i t-div-shard" style={st} />
     ));
 
@@ -52,7 +53,7 @@ export function Section({
   ext?: string;
   children: ReactNode;
 }) {
-  const { ref, inView } = useInView<HTMLElement>(0.12);
+  const { ref, inView } = useInView<HTMLElement>();
   const [typed, setTyped] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -67,8 +68,8 @@ export function Section({
   });
 
   return (
-    <section id={id} ref={ref} className={`t-sec ${inView ? "is-in" : ""} ${typed ? "is-typed" : ""}`}>
-      <Divider index={index} label={title} />
+    <section id={id} ref={ref} className={`t-sec ${inView ? "is-in" : ""}`}>
+      <Divider index={index} label={title} draw={inView} />
       <div className="t-sec-inner">
         <header className="t-sec-head">
           <div className="t-prompt">
@@ -77,9 +78,10 @@ export function Section({
             <Typed text={cmd} active={inView} speed={30} caret={!typed} onDone={() => setTyped(true)} />
           </div>
           <h2 className="t-title" ref={titleRef}>
-            <span className="t-idx">{index}</span>
-            <Shatter text={title} amp={0.9} />
-            {ext && <span className="t-dim">{ext}</span>}
+            {/* decorations stay out of the heading's accessible name: "About", not "01about.md" */}
+            <span className="t-idx" aria-hidden>{index}</span>
+            <Shatter text={title} label={title[0].toUpperCase() + title.slice(1)} amp={0.9} />
+            {ext && <span className="t-dim" aria-hidden>{ext}</span>}
           </h2>
         </header>
         <div className="t-sec-body">{children}</div>
@@ -88,7 +90,7 @@ export function Section({
   );
 }
 
-/** Output line that fades/unblurs in after the section's command finishes typing. */
+/** Output line that fades in as its section nears the viewport (only once JS is running, see `html.fx`). */
 export function Out({
   i = 0,
   as: Tag = "div",
