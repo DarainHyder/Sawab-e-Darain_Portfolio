@@ -1,41 +1,23 @@
 /* Machine-readable views of the portfolio, generated at build time from the same data the page renders. */
 import profileImage from "@/assets/sawabedararin.jpg";
-import { ABOUT, CERTS, HACKATHON, LINKS, PROFILE, PROJECTS, STACK, TOOLS, WORK } from "@/components/term/data";
+import { ABOUT, AWARDS, CERTS, LINKS, PROFILE, PROJECTS, RESEARCH, STACK, WORK } from "@/components/term/data";
 
 const SITE = PROFILE.site;
 const abs = (path: string) => new URL(path, `${SITE}/`).href;
 
 const KNOWS_ABOUT = [
-  "Machine Learning",
-  "Deep Learning",
-  "Computer Vision",
-  "Natural Language Processing",
-  "Large Language Models",
-  "Agentic AI",
   "AI Agents",
-  "Multi-Agent Systems",
   "LangGraph",
-  "LangChain",
-  "CrewAI",
-  "AutoGen",
-  "Retrieval-Augmented Generation",
-  "Semantic Search",
-  "MLOps",
-  "Data Engineering",
-  "ETL/ELT Pipelines",
-  "Python",
+  "Retrieval-Augmented Generation (RAG)",
+  "Large Language Models",
+  "AI Automation",
+  "n8n",
+  "Computer Vision",
   "PyTorch",
-  "Scikit-Learn",
-  "Hugging Face Transformers",
   "FastAPI",
-  "ONNX",
-  "Docker",
-  "SQL",
-  "Pandas",
-  "NumPy",
 ];
 
-/** schema.org graph: the site, the profile page, the person and their projects. */
+/** schema.org graph: the site, the profile page and the person, with their projects as workExample. */
 export function jsonLd(today: string) {
   const person = `${SITE}/#person`;
   const website = `${SITE}/#website`;
@@ -78,7 +60,13 @@ export function jsonLd(today: string) {
         },
         knowsAbout: KNOWS_ABOUT,
         knowsLanguage: PROFILE.languages,
-        award: `${HACKATHON.result}, ${HACKATHON.event} (${HACKATHON.project}, ${HACKATHON.track} track)`,
+        award: `${AWARDS[0].title} (${AWARDS[0].detail})`,
+        affiliation: {
+          "@type": "Organization",
+          name: "UofT AI",
+          description: "ProjectX 2026-27 undergraduate research programme",
+          parentOrganization: { "@type": "CollegeOrUniversity", name: "University of Toronto" },
+        },
         sameAs: [LINKS.github, LINKS.linkedin, LINKS.fiverr, LINKS.upwork],
         hasCredential: CERTS.map((c) => ({
           "@type": "EducationalOccupationalCredential",
@@ -87,17 +75,17 @@ export function jsonLd(today: string) {
           recognizedBy: { "@type": "Organization", name: c.issuer },
           url: c.url,
         })),
+        workExample: PROJECTS.map((p) => ({
+          "@type": "SoftwareSourceCode",
+          "@id": `${SITE}/#project-${p.slug}`,
+          name: p.title,
+          description: p.description,
+          ...(p.live && { url: p.live }),
+          codeRepository: p.code,
+          keywords: p.tech.join(", "),
+          author: { "@id": person },
+        })),
       },
-      ...PROJECTS.map((p) => ({
-        "@type": "SoftwareSourceCode",
-        "@id": `${SITE}/#project-${p.slug}`,
-        name: p.title,
-        description: p.description,
-        url: p.live,
-        codeRepository: p.code,
-        keywords: p.tech.join(", "),
-        author: { "@id": person },
-      })),
     ],
   };
 }
@@ -118,23 +106,23 @@ export function llmsTxt() {
     ...ABOUT.blocks.flatMap(([, text]) => [text, ""]),
     "## Experience",
     "",
-    ...WORK.map((w) => `- **${w.role}, ${w.company}** (${w.location}, ${w.period}): ${w.description}`),
+    ...WORK.map((w) => `- **${w.role}, ${w.company}** (${w.location}, ${w.period}): ${w.description}${w.earlier ? ` ${w.earlier}.` : ""}`),
+    "",
+    "## Research",
+    "",
+    ...RESEARCH.map((r) => `- **${r.title}, ${r.org}** (${r.period}; ${r.detail}): ${r.description}${r.link ? ` Dashboard: ${r.link.href}` : ""}`),
     "",
     "## Projects",
     "",
-    ...PROJECTS.map((p) => `- [${p.title}](${p.live}): ${p.description} Stack: ${p.tech.join(", ")}. Source: ${p.code}`),
+    ...PROJECTS.map((p) => `- [${p.title}](${p.live ?? p.code})${p.status === "in-progress" ? " (in progress)" : ""}: ${p.description} Stack: ${p.tech.join(", ")}. Source: ${p.code}${p.hard ? `\n  - What was hard: ${p.hard}` : ""}`),
     "",
-    "## Hackathon",
+    "## Awards and recognition",
     "",
-    `- **${HACKATHON.result}, ${HACKATHON.event}** (${HACKATHON.track} track, ${HACKATHON.date}, ${HACKATHON.venue}; organised by ${HACKATHON.organisers}). Certificate: ${HACKATHON.verify}`,
-    `- [${HACKATHON.project}](${HACKATHON.live}): ${HACKATHON.tagline} ${HACKATHON.summary} Source: ${HACKATHON.code}`,
-    ...HACKATHON.features.map(([k, v]) => `  - ${k}: ${v}`),
-    `  - the hard part: ${HACKATHON.struggle}`,
+    ...AWARDS.map((a) => `- **${a.title}**: ${a.detail} (${a.date})${a.links ? `. Verify: ${a.links[0].href}` : ""}`),
     "",
     "## Skills",
     "",
-    ...STACK.map((g) => `- ${g.group}: ${g.items.map((s) => s.name).join(", ")}`),
-    `- tools: ${TOOLS.join(", ")}`,
+    ...STACK.map((g) => `- ${g.group}: ${g.items.join(", ")}`),
     "",
     "## Education",
     "",
@@ -152,7 +140,8 @@ export function llmsTxt() {
     "",
     `- Email: ${LINKS.email}`,
     `- Location: ${LINKS.location}`,
-    `- [Resume (PDF)](${abs(LINKS.resume)})`,
+    `- [Resume (PDF, 1 page)](${abs(LINKS.resume)})`,
+    `- [Academic CV (PDF, 2 pages)](${abs(LINKS.cv)})`,
     `- [GitHub](${LINKS.github})`,
     `- [LinkedIn](${LINKS.linkedin})`,
     `- [Hire on Fiverr](${LINKS.fiverr}) (gig: ${LINKS.fiverrGig})`,
@@ -170,6 +159,7 @@ export function sitemapXml(today: string) {
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     url(`${SITE}/`, "1.0"),
     url(abs(LINKS.resume), "0.6"),
+    url(abs(LINKS.cv), "0.5"),
     "</urlset>",
     "",
   ].join("\n");
