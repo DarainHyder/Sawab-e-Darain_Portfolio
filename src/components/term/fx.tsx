@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 export const GLYPHS = "!<>-_\\/[]{}=+*^?#01%&$@~;:";
 const randGlyph = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
@@ -6,13 +6,23 @@ const randGlyph = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Fires once when the element scrolls into view. */
-export function useInView<T extends Element>(threshold = 0.15) {
+// layout effects warn during the build-time prerender, so fall back to useEffect there
+export const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * Fires once when the element is about to scroll into view (a quarter screen early by default).
+ * Anything already on screen at mount is marked before the first paint, so it never blinks out.
+ */
+export function useInView<T extends Element>(threshold = 0, rootMargin = "0px 0px 25% 0px") {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(false);
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (el.getBoundingClientRect().top < window.innerHeight) {
+      setInView(true);
+      return;
+    }
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -20,11 +30,11 @@ export function useInView<T extends Element>(threshold = 0.15) {
           io.disconnect();
         }
       },
-      { threshold, rootMargin: "0px 0px -8% 0px" }
+      { threshold, rootMargin }
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [threshold]);
+  }, [threshold, rootMargin]);
   return { ref, inView };
 }
 
@@ -35,9 +45,12 @@ export function Scramble({
   duration = 700,
   delay = 0,
   split = 0,
+  label,
   className,
 }: {
   text: string;
+  /** screen-reader text, if it should differ from the visible text */
+  label?: string;
   active?: boolean;
   duration?: number;
   delay?: number;
@@ -73,7 +86,8 @@ export function Scramble({
           if (c === " ") return " ";
           if (t >= lockAt[i]) return c;
           done = false;
-          return t > lockAt[i] - 260 ? randGlyph() : " ";
+          // never blank: the prerendered name stays readable while it decodes
+          return randGlyph();
         })
         .join("");
       setOut(s);
@@ -87,7 +101,7 @@ export function Scramble({
     const chars = [...out];
     return (
       <span className={className}>
-      <span className="sr-only">{text}</span>
+        <span className="sr-only">{label ?? text}</span>
         {[...text].map((c, i) => (
           <span key={i} aria-hidden className="sh-i" style={seeds[i]}>
             {c === " " ? "\u00a0" : chars[i] ?? "\u00a0"}
@@ -140,11 +154,11 @@ export function useShardSeeds(n: number, amp = 1, key = "") {
 }
 
 /** Text whose characters fly in to assemble on entry and scatter by the parent's `--s` (0..1). */
-export function Shatter({ text, amp = 1, className }: { text: string; amp?: number; className?: string }) {
+export function Shatter({ text, label, amp = 1, className }: { text: string; label?: string; amp?: number; className?: string }) {
   const seeds = useShardSeeds(text.length, amp, text);
   return (
     <span className={className}>
-      <span className="sr-only">{text}</span>
+      <span className="sr-only">{label ?? text}</span>
       {[...text].map((c, i) => (
         <span key={i} aria-hidden className="sh-o" style={seeds[i]}>
           <span className="sh-i">{c === " " ? "\u00a0" : c}</span>
@@ -157,9 +171,16 @@ export function Shatter({ text, amp = 1, className }: { text: string; amp?: numb
 /* One shared rAF-throttled scroll loop that drives every scroll-linked effect. */
 const jobs = new Set<() => void>();
 let frame = 0;
+// writes are queued while the jobs run, so every job's layout read hits one clean layout (no forced reflows)
+let batching = false;
+const pending: [HTMLElement, string, string][] = [];
 const flush = () => {
   frame = 0;
+  batching = true;
   jobs.forEach((j) => j());
+  batching = false;
+  for (const [el, name, v] of pending) el.style.setProperty(name, v);
+  pending.length = 0;
 };
 const schedule = () => {
   if (!frame) frame = requestAnimationFrame(flush);
@@ -198,7 +219,9 @@ export const smoothstep = (a: number, b: number, t: number) => {
 export function setVar(el: HTMLElement | null, name: string, v: number) {
   if (!el) return;
   const s = v.toFixed(3);
-  if (el.style.getPropertyValue(name) !== s) el.style.setProperty(name, s);
+  if (el.style.getPropertyValue(name) === s) return;
+  if (batching) pending.push([el, name, s]);
+  else el.style.setProperty(name, s);
 }
 
 /** Types `text` out character by character, then calls onDone. */
