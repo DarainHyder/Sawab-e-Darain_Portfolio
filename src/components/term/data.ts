@@ -1,8 +1,9 @@
+// Every fact here must match the CV source (build_cvs.py). Nothing invented.
 // covers: hand-built vector art (`cover`) or a real screenshot of the live deployment (`image`)
 import type { CoverKey } from "./Covers";
 import projSpace from "@/assets/projects/shot_space.webp";
-import projPuzzle from "@/assets/projects/shot_puzzle.webp";
 import projKisaanKhata from "@/assets/projects/shot_kisaankhata.webp";
+import projTalentMatch from "@/assets/projects/shot_talentmatch.webp";
 import certHackathon from "@/assets/certs/AI-HackathonCertificate.pdf";
 import certGenAI from "@/assets/certs/GenAI_LLMs.pdf";
 import certMlops from "@/assets/certs/mlops.pdf";
@@ -22,8 +23,17 @@ export const LINKS = {
   email: "darainhyder21@gmail.com",
   phone: "+923433055357",
   location: "Islamabad, Pakistan",
+  // public URLs are linked from Fiverr, Upwork, the sitemap and llms.txt: keep the filenames
   resume: "/DarainHyder_AI-ML_Resume.pdf",
+  cv: "/DarainHyder_Academic_CV.pdf",
 };
+
+/** The two downloadable documents, shown in the top bar and the viewer. */
+export const DOCS = {
+  resume: { href: LINKS.resume, file: "resume.pdf", label: "Resume", note: "1 page, for jobs" },
+  cv: { href: LINKS.cv, file: "cv.pdf", label: "Academic CV", note: "2 pages, academic and research" },
+};
+export type DocKey = keyof typeof DOCS;
 
 /** Who this site is about. Shared by the page, the structured data and llms.txt. */
 export const PROFILE = {
@@ -33,20 +43,19 @@ export const PROFILE = {
   title: "AI/ML Engineer",
   site: "https://darainhyder.netlify.app",
   summary:
-    "AI/ML engineer in Islamabad, Pakistan, building agentic AI systems and multi-agent LLM applications with LangGraph and LangChain, retrieval and semantic search, and production computer vision models served through FastAPI.",
+    "AI/ML engineer in Islamabad, Pakistan, building AI agents, LLM apps, retrieval search and computer vision models. AI/ML Engineer at Syvyo, technical lead on a University of Toronto AI research project, and a final-year Computer and Information Sciences student at PIEAS.",
   employer: "Syvyo",
   education: {
-    degree: "Bachelor of Computer and Information Sciences",
+    degree: "BS Computer and Information Sciences",
     school: "Pakistan Institute of Engineering and Applied Sciences (PIEAS)",
     city: "Islamabad",
     years: "2023-2027",
   },
   languages: ["English", "Urdu"],
   leadership: [
-    "President, PIEAS AI Society (2025-26, second term 2026-27)",
-    "Outreach Co-Lead, GDGoC PIEAS",
-    "General Secretary, PIEAS Blood Society",
-    "Graphic Designer, AWS Cloud Club",
+    "President, PIEAS AI Society (2025-26, second consecutive term 2026-27)",
+    "Outreach Co-Lead, Google Developer Groups on Campus PIEAS (Sep 2024 - Jun 2025)",
+    "General Secretary, PIEAS Blood Society (Aug 2024 - May 2025)",
   ],
 };
 
@@ -54,28 +63,28 @@ export const SECTIONS = [
   { id: "about", label: "about" },
   { id: "stack", label: "stack" },
   { id: "work", label: "work" },
+  { id: "research", label: "research" },
   { id: "projects", label: "projects" },
-  { id: "hackathon", label: "hackathon" },
-  { id: "reviews", label: "reviews" },
+  { id: "awards", label: "awards" },
   { id: "certs", label: "certs" },
   { id: "contact", label: "contact" },
 ] as const;
 
 export const ABOUT = {
   intro:
-    "I'm an AI engineer in Islamabad building intelligent systems end to end: agentic AI and multi-agent workflows, LLM-powered applications, retrieval and semantic search, and production computer vision. I take ideas from prototype to deployed product, with the evaluation, APIs and infrastructure that keep them reliable for real users. I currently work part-time as an AI Engineer at Syvyo while completing my degree in Computer and Information Sciences at PIEAS.",
+    "I build AI agents, LLM apps, RAG search, AI automation and computer vision systems, and ship them as working products. I'm an AI/ML Engineer at Syvyo and technical lead on a University of Toronto AI research project, while finishing my degree in Computer and Information Sciences at PIEAS.",
   blocks: [
     [
       "what i build",
-      "AI agents that reason, call tools and coordinate with each other, orchestrated with LangGraph and LangChain; RAG and hybrid search over large knowledge bases; and deep learning models for vision and language. Recent work includes a five-agent LangGraph tutor driven by its own knowledge-tracing model, a hybrid search engine over 14,693 PubMed studies at 96.7% Recall@1, and an image quality model reaching 0.940 SRCC on KonIQ-10k.",
+      "Tools people can use, with the evaluation and serving that keep them reliable. Recent work: a five-agent LangGraph tutor that adapts to each student, a medical research search engine over 14,693 PubMed studies at 96.7% Recall@1, and an image quality model at 0.940 SRCC on KonIQ-10k.",
     ],
     [
       "currently",
-      "At Syvyo I own the ML lifecycle for computer vision and predictive models, from data preprocessing and tuning to FastAPI microservices for real-time inference. Before that, at Data Pilot, I built ETL/ELT pipelines for Datatram, a multi-client social media analytics dashboard. Whatever I ship, I optimise for production: honest evaluation, clean data and lean serving with ONNX and Docker.",
+      "Leading a two-person team in UofT AI's ProjectX, testing whether bigger solar forecasting models are worth their energy cost. Building HumanoidGuide, an offline voice guide for a Unitree G1 humanoid, as my final year project. Before that, at NITB, I built an offline CV-screening service on local LLMs.",
     ],
     [
       "outside work",
-      "I lead the PIEAS AI Society as President, a role I held for the 2025-26 term and now continue in for a second consecutive term in 2026-27.",
+      "I lead the PIEAS AI Society as President, now in my second consecutive term (2025-26, 2026-27), and I'm a teaching assistant for Data Structures and Algorithms.",
     ],
   ] as [string, string][],
   quote: [
@@ -84,208 +93,222 @@ export const ABOUT = {
     " so it holds up for real users.",
   ],
   meta: [
-    ["role", '"AI Engineer @ Syvyo"'],
-    ["focus", '["Agentic AI", "LLMs", "Computer Vision"]'],
+    ["role", '"AI/ML Engineer @ Syvyo"'],
+    ["focus", '["AI Agents", "LLMs & RAG", "AI Automation", "Computer Vision"]'],
     ["stack", '["LangGraph", "PyTorch", "FastAPI"]'],
-    ["education", '"BCIS @ PIEAS, 2023-2027"'],
+    ["education", '"BS CIS @ PIEAS, 2023-2027"'],
     ["location", '"Islamabad, PK"'],
     ["status", '"open to opportunities"'],
   ] as [string, string][],
 };
 
-export const STACK: { group: string; items: { name: string; level: number }[] }[] = [
+/** Grouped tools, no self-ratings. Each item is named in build_cvs.py. */
+export const STACK: { group: string; items: string[] }[] = [
+  { group: "llms & agents", items: ["LangGraph", "local LLMs (Ollama)", "Sentence Transformers", "FAISS"] },
   {
-    group: "core",
-    items: [
-      { name: "python", level: 92 },
-      { name: "oop-dsa", level: 88 },
-      { name: "sql", level: 82 },
-    ],
+    group: "ml & deep learning",
+    items: ["PyTorch", "scikit-learn", "Hugging Face Transformers", "LightGBM", "time-series models (PatchTST, Chronos-2)"],
   },
-  {
-    group: "ml",
-    items: [
-      { name: "machine-learning", level: 90 },
-      { name: "scikit-learn", level: 86 },
-      { name: "hugging-face", level: 85 },
-      { name: "deep-learning", level: 75 },
-      { name: "nlp", level: 75 },
-      { name: "pytorch", level: 70 },
-      { name: "computer-vision", level: 30 },
-    ],
-  },
-  {
-    group: "data",
-    items: [
-      { name: "pandas-numpy", level: 90 },
-      { name: "feature-eng", level: 88 },
-      { name: "visualization", level: 85 },
-    ],
-  },
-  {
-    group: "ship",
-    items: [
-      { name: "streamlit", level: 88 },
-      { name: "git-github", level: 88 },
-      { name: "fastapi", level: 86 },
-      { name: "linux", level: 80 },
-    ],
-  },
+  { group: "vision & speech", items: ["CLIP", "Whisper"] },
+  { group: "ship & serve", items: ["FastAPI", "ONNX", "Docker", "Linux", "Git"] },
+  { group: "data", items: ["Python", "SQL", "ETL/ELT"] },
+  { group: "frontend", items: ["React"] },
 ];
 
-export const TOOLS = ["docker", "aws", "power-bi", "nltk", "matplotlib", "opencv", "etl/elt"];
-
-export const WORK = [
+export const WORK: {
+  role: string;
+  company: string;
+  location: string;
+  period: string;
+  duration: string;
+  current?: boolean;
+  earlier?: string;
+  description: string;
+}[] = [
   {
-    role: "AI Engineer (Part-time, Contract)",
+    role: "AI/ML Engineer (Part-time, Contract)",
     company: "Syvyo",
-    location: "Remote",
-    period: "Sep 2026 - present",
+    location: "Islamabad, Pakistan",
+    period: "Sep 2026 – present",
     duration: "current",
     current: true,
+    earlier: "Earlier: ML Trainee (Sep 2025 – Dec 2025), ML Intern (Jul 2025 – Aug 2025)",
     description:
-      "Design, train and deploy production computer vision and predictive ML models in PyTorch, served through FastAPI REST APIs as containerized microservices for real-time inference. Own the ML lifecycle end to end: data preprocessing, feature engineering, tuning and evaluation.",
+      "Design, train and deploy computer vision and predictive models in PyTorch. They run as containerised FastAPI microservices for real-time inference.",
+  },
+  {
+    role: "Teaching Assistant, Data Structures and Algorithms",
+    company: "DCIS, PIEAS",
+    location: "Islamabad, Pakistan",
+    period: "Sep 2026 – present",
+    duration: "current",
+    current: true,
+    description: "Run lab sessions, help students debug their code and assist with grading assignments.",
+  },
+  {
+    role: "AI Intern",
+    company: "National Information Technology Board (NITB)",
+    location: "Islamabad, Pakistan",
+    period: "Aug 2026 – Sep 2026",
+    duration: "2mo",
+    description:
+      "Built a CV-screening service that runs fully offline, so applicant data never leaves NITB. It uses local LLMs (FastAPI, Ollama with Llama 3.1 and Qwen2.5) and was tested on 669 real applications for a government post.",
   },
   {
     role: "AI Engineer Intern",
     company: "Data Pilot",
-    location: "Islamabad / Remote",
-    period: "Apr 2026 - Jun 2026",
+    location: "Lahore, Pakistan",
+    period: "Apr 2026 – Jun 2026",
     duration: "~10w",
     description:
-      "Built and maintained scalable AI/ML data pipelines for Datatram, a multi-client social media dashboard. Implemented ETL/ELT workflows for real-time processing and owned data quality assurance and schema validation across client environments.",
-  },
-  {
-    role: "ML Trainee (Contract)",
-    company: "Syvyo",
-    location: "Remote",
-    period: "Sep 2025 - Feb 2026",
-    duration: "6mo",
-    description:
-      "Selected for a contract position following a successful internship. Implemented machine learning solutions and contributed to production-grade AI models.",
+      "Built the data pipelines behind Datatram, an analytics dashboard that pulls client data from 4+ platform APIs (Meta, Google, Instagram, Shopify). ETL/ELT with schema validation, plus React and FastAPI features.",
   },
   {
     role: "Data Science Fellow",
     company: "Buildables",
     location: "Remote",
-    period: "Sep 2025 - Nov 2025",
+    period: "Aug 2025 – Nov 2025",
     duration: "3mo",
     description:
-      "Intensive fellowship on end-to-end data science workflows, model development and deployment strategies.",
-  },
-  {
-    role: "ML/AI Intern",
-    company: "Syvyo",
-    location: "Remote",
-    period: "Jun 2025 - Sep 2025",
-    duration: "4mo",
-    description:
-      "Developed computer vision models and predictive ML pipelines in PyTorch. Served models through FastAPI REST APIs and improved performance with feature engineering and hyperparameter tuning.",
+      "Weekly applied ML projects, including a deep-learning cyberbullying detector. Certified for exceptional performance.",
   },
 ];
 
-const KISAANKHATA = {
-  live: "https://kisaankhata.vercel.app/",
-  code: "https://github.com/DarainHyder/KisaanKhata",
-};
-
-export const PROJECTS = [
+export const RESEARCH: {
+  title: string;
+  org: string;
+  period: string;
+  detail: string;
+  description: string;
+  tech: string[];
+  link?: { label: string; href: string };
+}[] = [
   {
-    slug: "adaptive-e-learning",
-    title: "Adaptive Multi-Agent E-Learning System",
+    title: "Undergraduate Researcher, ProjectX 2026–27",
+    org: "UofT AI, University of Toronto",
+    period: "Nov 2026 – present",
+    detail: "Remote · technical lead in a two-person team",
     description:
-      "A LangGraph multi-agent tutor with five agents and a custom transformer knowledge-tracing model (0.693 AUC, beating DKT and BKT) served via ONNX. A Thompson-sampling bandit adapts teaching strategy and quiz difficulty in real time.",
+      "Studied whether bigger AI models are worth their energy cost when forecasting solar power for Ontario's grid. Compared 24 models. A small model beat models over 17,000 times its size, cutting forecast error by 58%.",
+    tech: ["patchtst", "chronos-2", "lightgbm", "codecarbon"],
+    link: { label: "open the dashboard", href: "https://darainhyder.github.io/netzero-dashboard" },
+  },
+  {
+    title: "Final Year Project: HumanoidGuide",
+    org: "Computer Vision Lab, DCIS, PIEAS",
+    period: "Sep 2026 – present",
+    detail: "Supervisor: Dr. Naeem Akhter",
+    description:
+      "A fully offline voice receptionist and tour guide for the Unitree G1 humanoid robot: it answers spoken questions from documents and guides visitors around the lab. In simulation testing: 94.6% intent accuracy on 240 spoken requests, 100/100 navigation runs and a 3.4 s median response. These are simulation results; real-robot testing is the next step.",
+    tech: ["whisper", "local llm", "ros 2", "nav2", "gazebo"],
+  },
+];
+
+export const PROJECTS: {
+  slug: string;
+  title: string;
+  description: string;
+  tech: string[];
+  cover?: CoverKey;
+  image?: string;
+  code: string;
+  /** omitted while a project has no public demo */
+  live?: string;
+  hard?: string;
+  /** shows an "in progress" badge and hides the live button */
+  status?: "in-progress";
+}[] = [
+  {
+    slug: "adaptive-tutor",
+    title: "Adaptive Multi-Agent Tutor",
+    description:
+      "A tutor that adjusts each lesson and quiz to what the student already knows. Five LangGraph agents and a self-trained knowledge-tracing transformer (0.693 AUC, above DKT and BKT) served via ONNX, with a Thompson-sampling bandit setting difficulty.",
     tech: ["langgraph", "multi-agent", "transformers", "onnx", "bandits"],
     cover: "elearning",
-    code: "https://github.com/DarainHyder",
+    code: "https://github.com/DarainHyder/Adaptive_E-Learning_System",
     live: "https://adaptive-e-learning-system.vercel.app/",
   },
   {
-    slug: "biomed-research-helper",
-    title: "BioMed Research Helper",
+    slug: "bioatlas",
+    title: "BioAtlas: Medical Research Search",
     description:
-      "BioAtlas, a hybrid semantic search engine over 14,693 PubMed studies. Fine-tuned bge-small fused with BM25 reaches 96.7% Recall@1, served as int8 ONNX on CPU via FastAPI, with cited evidence briefs and a React topic map.",
+      "Finds medical research by meaning, not just keywords, across 14,693 PubMed studies. A fine-tuned embedding model plus BM25 reaches 96.7% top-1 accuracy and runs on CPU.",
     tech: ["semantic-search", "bge-small", "bm25", "onnx", "fastapi", "react"],
     cover: "biomed",
     code: "https://github.com/DarainHyder/BioMed_ResearchHelper",
     live: "https://bio-med-research-helper-yzop.vercel.app/",
   },
   {
-    slug: "image-quality-assessment",
-    title: "Image Quality Assessment",
+    slug: "lumina",
+    title: "Lumina: Image Quality AI",
     description:
-      "Lumina, a no-reference image quality system. A CLIP ConvNeXt-B with multi-scale quality, attention and defect heads reaches 0.940 SRCC on KonIQ-10k (0.830 zero-shot on LIVE-C), served as int8 ONNX via FastAPI with a React app.",
+      "Scores how good a photo looks without needing a reference image. A CLIP ConvNeXt-B with quality and defect heads reaches 0.940 SRCC on KonIQ-10k, served as int8 ONNX through FastAPI.",
     tech: ["pytorch", "clip", "convnext", "onnx", "fastapi", "react"],
     cover: "iqa",
     code: "https://github.com/DarainHyder/Image_Quality_Assessment",
     live: "https://lumina-iqa.vercel.app/",
   },
   {
-    slug: "nasa-space-app",
-    title: "NASA Space App",
+    slug: "anechoic-chamber",
+    title: "Anechoic Chamber",
     description:
-      "Built for the NASA Space Apps Challenge: an ML app that flags likely exoplanet candidates in NASA mission data using XGBoost and decision trees, with batch CSV analysis and single-candidate scoring.",
-    tech: ["python", "xgboost", "ml", "data-viz"],
-    image: projSpace,
-    code: "https://github.com/DarainHyder/NASA-Space-App",
-    live: "https://nasa-space-app-nine.vercel.app/",
+      "Removes trigger sounds like chewing, sniffing, clicks and typing from videos and calls for people with misophonia, while keeping voices intact. All audio is processed on the device; planned as a Chrome extension and web app, and still in early development.",
+    tech: ["audio-ml", "source-separation", "chrome-extension", "python", "typescript"],
+    cover: "anechoic",
+    code: "https://github.com/DarainHyder/anechoic-chamber",
+    status: "in-progress",
+  },
+  {
+    slug: "talentmatch-ai",
+    title: "TalentMatch AI",
+    description:
+      "Screens job applicants for recruiters: it reads their CVs (PDF or DOCX), runs a first-round technical interview with questions written by Gemini and ranks candidates on a dashboard. spaCy matches skills to the job and a local check flags answers that look AI-written, on a Flask and React stack.",
+    tech: ["gemini", "spacy", "flask", "react", "scikit-learn"],
+    image: projTalentMatch,
+    code: "https://github.com/DarainHyder/talentmatch-ai",
+    live: "https://talentmatch-ai-eta.vercel.app",
   },
   {
     slug: "kisaankhata",
     title: "KisaanKhata",
     description:
-      "A digital ledger for Pakistan's smallholder farmers: Urdu voice entry with faster-whisper, live AMIS mandi price checks, SMS for basic phones and a tamper-evident SHA-256 ledger. National Finalist at the Alibaba Cloud AI Hackathon Pakistan 2026.",
+      "Lets farmers in Pakistan record a sale by speaking Urdu, then checks the price against the live mandi rate. faster-whisper speech-to-text, SMS for basic phones and a tamper-evident ledger; National Finalist, Alibaba Cloud AI Hackathon Pakistan 2026.",
     tech: ["fastapi", "faster-whisper", "react", "twilio", "sqlalchemy"],
     image: projKisaanKhata,
-    code: KISAANKHATA.code,
-    live: KISAANKHATA.live,
+    code: "https://github.com/DarainHyder/KisaanKhata",
+    live: "https://kisaankhata.vercel.app/",
+    hard: "The model was the easy part. Getting Whisper running on free hosting took an evening of Docker, Gradio and ZeroGPU fixes, and a price scraper that ran without errors turned out to be reading the wrong unit. The last fix shipped the day before the final.",
   },
   {
-    slug: "word-puzzle-solver",
-    title: "Word Puzzle Solver",
+    slug: "nasa-space-app",
+    title: "NASA Space App",
     description:
-      "Solver for a range of word puzzles using pattern recognition and search optimization for fast resolution.",
-    tech: ["python", "algorithms", "optimization"],
-    image: projPuzzle,
-    code: "https://github.com/DarainHyder/Word_Puzzles_Solver",
-    live: "https://word-puzzles-solver.vercel.app/",
-  },
-] as { slug: string; title: string; description: string; tech: string[]; cover?: CoverKey; image?: string; code: string; live: string }[];
-
-export const REVIEWS = [
-  {
-    name: "Dr. Areeba Nadeem",
-    role: "Research Director, BioMed Research Institute",
-    project: "biomed-research-helper",
-    text: "The BioMed Research Helper genuinely streamlined our entire research workflow. The NLP features work flawlessly, and it actually feels built for real medical teams, not just for show.",
-  },
-  {
-    name: "Hassan Javed",
-    role: "Lead Data Scientist, TechVision Analytics",
-    project: "image-quality-assessment",
-    text: "The Image Quality Assessment tool turned out way better than we expected. Fast, precise, and technically sound. You can tell a lot of time went into optimizing it for real-world use.",
-  },
-  {
-    name: "Uzair Ahmed",
-    role: "Healthcare Analytics Manager",
-    project: "heart-attack-risk",
-    text: "The statistical modeling behind the heart attack prediction system was spot on. From preprocessing to the final probability outputs, it showed real understanding of the domain.",
-  },
-  {
-    name: "Mahnoor Khalid",
-    role: "CTO, AI Innovations Lab",
-    project: "ai-podcast-generator",
-    text: "The AI Podcast Generator felt like something out of a startup pitch deck in the best way. Smooth voice synthesis, great topic flow and a really natural delivery.",
-  },
-  {
-    name: "Fatima Zahra",
-    role: "NASA Space Apps Challenge Mentor",
-    project: "nasa-space-app",
-    text: "One of the most creative entries we saw. The way complex space data was simplified and presented made it stand out instantly. Smart, visually engaging, full of curiosity.",
+      "Flags likely exoplanets in NASA mission data, one candidate at a time or a whole CSV at once. Built for the NASA Space Apps Challenge 2025 with XGBoost and decision trees.",
+    tech: ["python", "xgboost", "ml", "data-viz"],
+    image: projSpace,
+    code: "https://github.com/DarainHyder/NASA-Space-App",
+    live: "https://nasa-space-app-nine.vercel.app/",
   },
 ];
 
-/** Newest first. `file` is the certificate itself, `url` its public verification page. */
+/** Compact list; `links` are public proof where it exists. */
+export const AWARDS: { title: string; detail: string; date: string; links?: { label: string; href: string }[] }[] = [
+  {
+    title: "National Finalist, Alibaba Cloud AI Hackathon Pakistan 2026",
+    detail: "KisaanKhata, Smart Agriculture track",
+    date: "Oct 2026",
+    links: [
+      { label: "verify ↗", href: "https://aihackathon.cognix-pk.com/certificate/TF61-YWVZ-7G1F" },
+      { label: "certificate.pdf", href: certHackathon },
+    ],
+  },
+  { title: "Selected for ProjectX 2026–27", detail: "Undergraduate research programme, UofT AI, University of Toronto", date: "2026" },
+  { title: "NASA Space Apps Challenge 2025", detail: "Participant (ExoVision-AI, exoplanet classification on K2 data)", date: "Oct 2025" },
+  { title: "President, PIEAS AI Society", detail: "Two consecutive terms (2025–26, 2026–27)", date: "Sep 2025 – present" },
+];
+
+/** Newest first; the first CERTS_FEATURED are shown by default. `file` is the certificate, `url` its verification page. */
+export const CERTS_FEATURED = 4;
 export const CERTS: {
   title: string;
   issuer: string;
@@ -387,32 +410,3 @@ export const CERTS: {
     file: certDataAnalyst,
   },
 ];
-
-/** The hackathon write-up shown in its own section. */
-export const HACKATHON = {
-  event: "Alibaba Cloud AI Hackathon Pakistan 2026",
-  result: "National Finalist",
-  track: "Smart Agriculture",
-  date: "24 Oct 2026",
-  venue: "Pakistan-China Friendship Center, Islamabad",
-  organisers: "Alibaba Cloud · Cognix · Alkhidmat Foundation · Bano Qabil",
-  project: "KisaanKhata",
-  tagline:
-    "A free digital ledger (khata) for Pakistan's smallholder farmers that checks every sale against the real mandi rate.",
-  summary:
-    "Farmers record loans and harvest sales by speaking Urdu, on the web or from a basic phone over SMS. KisaanKhata compares each sale with live market prices, tells the farmer in plain Roman Urdu whether they were paid fairly, and seals the record so nobody can quietly rewrite it later.",
-  ...KISAANKHATA,
-  image: projKisaanKhata,
-  certificate: certHackathon,
-  verify: "https://aihackathon.cognix-pk.com/certificate/TF61-YWVZ-7G1F",
-  features: [
-    ["voice-entry", "Urdu speech-to-text with faster-whisper"],
-    ["fair-price", "live AMIS mandi rates, refreshed every 6 hours"],
-    ["sms", "works from any basic phone over SMS"],
-    ["hash-chain", "tamper-evident SHA-256 ledger per farmer"],
-    ["i18n", "English, Urdu and Chinese, right-to-left ready"],
-  ] as [string, string][],
-  stack: ["fastapi", "sqlalchemy", "faster-whisper", "twilio", "apscheduler", "beautifulsoup", "react", "vite"],
-  struggle:
-    "The model was the easy part. Getting Whisper running on free hosting took an evening of Docker, Gradio and ZeroGPU fixes, and a price scraper that ran without errors turned out to be reading the wrong unit. The last fix shipped the day before the final.",
-};

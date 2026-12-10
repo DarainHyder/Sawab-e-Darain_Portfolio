@@ -1,9 +1,10 @@
 import { useEffect } from "react";
+import { prefersReducedMotion, useIsoLayoutEffect } from "@/components/term/fx";
 import { TransitionProvider } from "@/components/term/Transition";
 import { TopBar } from "@/components/term/TopBar";
 import { ResumeProvider } from "@/components/term/Resume";
 import { Hero } from "@/components/term/Hero";
-import { About, Certs, Hackathon, Projects, Reviews, Stack, Work } from "@/components/term/Sections";
+import { About, Awards, Certs, Projects, Research, Stack, Work } from "@/components/term/Sections";
 import { Contact, Footer } from "@/components/term/Contact";
 
 /** Faint grid that brightens around the cursor. */
@@ -32,7 +33,18 @@ function Backdrop() {
   );
 }
 
-const Index = () => (
+/** Reveal styles apply only once JS runs and motion is allowed, so prerendered content is never hidden. */
+function useRevealFx() {
+  useIsoLayoutEffect(() => {
+    if (prefersReducedMotion()) return;
+    document.documentElement.classList.add("fx");
+    return () => document.documentElement.classList.remove("fx");
+  }, []);
+}
+
+const Index = () => {
+  useRevealFx();
+  return (
   <TransitionProvider>
     <ResumeProvider>
       <div className="t-root">
@@ -43,9 +55,9 @@ const Index = () => (
           <About />
           <Stack />
           <Work />
+          <Research />
           <Projects />
-          <Hackathon />
-          <Reviews />
+          <Awards />
           <Certs />
           <Contact />
         </main>
@@ -53,6 +65,7 @@ const Index = () => (
       </div>
     </ResumeProvider>
   </TransitionProvider>
-);
+  );
+};
 
 export default Index;

@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from "react";
-import { SECTIONS } from "./data";
+import { DOCS, SECTIONS, type DocKey } from "./data";
 import { useGo } from "./Transition";
 import { useResume } from "./Resume";
 
@@ -51,7 +51,7 @@ export function TopBar() {
         </button>
 
         <nav className="t-bar-nav" aria-label="Sections">
-          {SECTIONS.filter((s) => s.id !== "reviews").map((s) => (
+          {SECTIONS.map((s) => (
             <button key={s.id} onClick={nav(s.id)} className={active === s.id ? "is-active" : ""}>
               {s.label}
             </button>
@@ -59,9 +59,13 @@ export function TopBar() {
           <button onClick={nav("hire")} className="t-bar-hire">
             hire
           </button>
-          <button onClick={showResume} className="t-bar-cta">
-            resume.pdf
-          </button>
+          <span className="t-bar-docs">
+            {(Object.keys(DOCS) as DocKey[]).map((k) => (
+              <button key={k} onClick={() => showResume(k)} className="t-bar-cta" title={`${DOCS[k].label}: ${DOCS[k].note}`}>
+                {DOCS[k].file}
+              </button>
+            ))}
+          </span>
         </nav>
 
         <button className="t-bar-menu" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
@@ -79,15 +83,18 @@ export function TopBar() {
           <button onClick={nav("hire")} className="t-bar-hire" style={{ ["--i" as string]: SECTIONS.length }}>
             <span className="t-dim">→</span> ./hire --freelance
           </button>
-          <button
-            onClick={() => {
-              setOpen(false);
-              showResume();
-            }}
-            style={{ ["--i" as string]: SECTIONS.length + 1 }}
-          >
-            <span className="t-dim">↗</span> cat resume.pdf
-          </button>
+          {(Object.keys(DOCS) as DocKey[]).map((k, i) => (
+            <button
+              key={k}
+              onClick={() => {
+                setOpen(false);
+                showResume(k);
+              }}
+              style={{ ["--i" as string]: SECTIONS.length + 1 + i }}
+            >
+              <span className="t-dim">↗</span> cat {DOCS[k].file} <span className="t-faint">· {DOCS[k].note}</span>
+            </button>
+          ))}
         </div>
       )}
 

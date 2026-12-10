@@ -44,7 +44,7 @@ export function ELearningCover() {
     ["assessor", 362, 13],
   ];
   return (
-    <Frame label="Adaptive learning path through a difficulty grid">
+    <Frame label="Adaptive Multi-Agent Tutor: a learner's path adapting through a difficulty grid">
       {Array.from({ length: COLS * ROWS }, (_, k) => (
         <circle key={k} cx={gx(k % COLS)} cy={gy(Math.floor(k / COLS))} r="0.9" fill={DOT} />
       ))}
@@ -134,7 +134,7 @@ export function IQACover() {
   }
 
   return (
-    <Frame label="Image split into crisp reference and compressed halves with quality scores">
+    <Frame label="Lumina image quality AI: a photo split into crisp and compressed halves with quality scores">
       <defs>
         <linearGradient id={`${id}sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#16161a" />
@@ -231,7 +231,7 @@ export function BioMedCover() {
   ];
 
   return (
-    <Frame label="Query point retrieving nearest papers in an embedding space">
+    <Frame label="BioAtlas medical research search: a query retrieving the nearest papers in an embedding space">
       <circle cx={query.x} cy={query.y} r="44" fill="none" stroke={FAINT} strokeWidth="0.6" strokeDasharray="1.5 3" />
       <circle cx={query.x} cy={query.y} r="82" fill="none" stroke="#26262b" strokeWidth="0.6" strokeDasharray="1.5 3" />
 
@@ -269,9 +269,69 @@ export function BioMedCover() {
   );
 }
 
+/* ── anechoic chamber: a voice waveform with the trigger spikes cut out ── */
+const WAVE = { x: 52, step: 5, n: 76, mid: 150 };
+const TRIGGERS: [number, string][] = [
+  [13, "chew"],
+  [30, "click"],
+  [47, "sniff"],
+  [63, "type"],
+];
+
+export function AnechoicCover() {
+  const bars = useMemo(() => {
+    const rand = rng(11);
+    // syllable-shaped envelope with a little jitter, like speech
+    return Array.from({ length: WAVE.n }, (_, i) => {
+      const syl = Math.abs(Math.sin(i * 0.42)) * (0.55 + 0.45 * Math.sin(i * 0.11 + 1.2));
+      return Math.max(3, syl * 44 + rand() * 6);
+    });
+  }, []);
+  const cut = new Set(TRIGGERS.map(([i]) => i));
+
+  return (
+    <Frame label="Anechoic Chamber: a voice waveform with trigger sounds like chewing, clicks, sniffs and typing cut out">
+      <line x1={WAVE.x - 8} y1={WAVE.mid} x2={WAVE.x + WAVE.n * WAVE.step + 4} y2={WAVE.mid} stroke={DOT} strokeWidth="0.8" />
+      {bars.map((h, i) => (
+        <rect
+          key={i}
+          x={WAVE.x + i * WAVE.step}
+          y={WAVE.mid - h}
+          width="2.6"
+          height={h * 2}
+          rx="1.3"
+          fill={cut.has(i) ? FAINT : FG}
+          opacity={cut.has(i) ? 1 : 0.55 + (h / 50) * 0.45}
+        />
+      ))}
+      {TRIGGERS.map(([i, name]) => {
+        const x = WAVE.x + i * WAVE.step + 1.3;
+        return (
+          <g key={name}>
+            <rect x={x - 5} y={WAVE.mid - 92} width="10" height="184" rx="2" fill="none" stroke={ACC} strokeWidth="0.9" strokeDasharray="3 3" className="cv-scan" />
+            <text x={x} y={WAVE.mid - 100} fontSize="8" fill={ACC} style={MONO} textAnchor="middle">
+              × {name}
+            </text>
+          </g>
+        );
+      })}
+      <text x={WAVE.x - 8} y={36} fontSize="8" fill={DIM} style={MONO}>
+        voice: kept
+      </text>
+      <text x={WAVE.x + WAVE.n * WAVE.step + 4} y={36} fontSize="8" fill={ACC} style={MONO} textAnchor="end">
+        triggers: removed
+      </text>
+      <text x={240} y={282} fontSize="7.5" fill={FAINT} style={MONO} textAnchor="middle">
+        processed on your device · nothing uploaded
+      </text>
+    </Frame>
+  );
+}
+
 export const COVERS = {
   elearning: ELearningCover,
   iqa: IQACover,
   biomed: BioMedCover,
+  anechoic: AnechoicCover,
 };
 export type CoverKey = keyof typeof COVERS;

@@ -32,7 +32,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const go = useCallback<Go>((id, origin) => {
     const canvas = canvasRef.current;
     if (!canvas || prefersReducedMotion()) {
-      scrollToId(id, true);
+      scrollToId(id, !prefersReducedMotion());
       return;
     }
     if (running.current) return;

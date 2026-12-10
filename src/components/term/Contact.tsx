@@ -66,11 +66,9 @@ export function Contact() {
           </div>
           <div className="t-hire-body">
             <div>
-              <h3 className="t-hire-title">Need an ML engineer for your project?</h3>
-              <p className="t-p">
-                I take on freelance work in machine learning, computer vision, NLP/LLM apps and data pipelines, from first
-                prototype to a deployed API. Hire me directly on Fiverr or Upwork.
-              </p>
+              <h3 className="t-hire-title">Need an AI engineer for your project?</h3>
+              <p className="t-p t-hire-services">AI agents, n8n AI automation, RAG chatbots and full AI web apps.</p>
+              <p className="t-p">From first prototype to a deployed product. Hire me directly on Fiverr or Upwork.</p>
             </div>
             <div className="t-actions t-hire-actions">
               <a href={LINKS.fiverr} target="_blank" rel="noopener noreferrer" className="t-btn is-primary">
@@ -136,8 +134,14 @@ export function Contact() {
           ))}
           <Out i={links.length + 2} className="t-kv">
             <span className="t-dim">resume</span>
-            <button onClick={showResume} className="t-link t-left">
-              resume.pdf
+            <button onClick={() => showResume("resume")} className="t-link t-left">
+              resume.pdf <span className="t-faint">(1 page)</span>
+            </button>
+          </Out>
+          <Out i={links.length + 2} className="t-kv">
+            <span className="t-dim">cv</span>
+            <button onClick={() => showResume("cv")} className="t-link t-left">
+              cv.pdf <span className="t-faint">(2 pages, academic)</span>
             </button>
           </Out>
           <Out i={links.length + 3} className="t-kv">

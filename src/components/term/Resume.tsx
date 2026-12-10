@@ -1,10 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { LINKS } from "./data";
+import { DOCS, type DocKey } from "./data";
 
-const ResumeCtx = createContext<() => void>(() => {});
+const ResumeCtx = createContext<(doc?: DocKey) => void>(() => {});
+/** Opens the PDF viewer on the resume (default) or the academic CV. */
 export const useResume = () => useContext(ResumeCtx);
-
-const FILE = LINKS.resume.split("/").pop()!;
 
 // Desktop browsers show PDFs well in an iframe; phones and tablets often can't (or just download
 // the file), so there the pages are drawn with pdf.js instead.
@@ -14,7 +13,7 @@ const canEmbedPdf = () =>
 type Mode = "iframe" | "pages";
 
 /** Renders every page of the PDF into canvases sized for this screen. pdf.js loads only when needed. */
-function PdfPages({ src }: { src: string }) {
+function PdfPages({ src, file, label }: { src: string; file: string; label: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
@@ -41,7 +40,7 @@ function PdfPages({ src }: { src: string }) {
           canvas.height = Math.floor(viewport.height);
           canvas.className = "t-resume-page";
           canvas.setAttribute("role", "img");
-          canvas.setAttribute("aria-label", `Resume, page ${n} of ${doc.numPages}`);
+          canvas.setAttribute("aria-label", `${label}, page ${n} of ${doc.numPages}`);
           await page.render({ canvasContext: canvas.getContext("2d")!, viewport }).promise;
           if (cancelled) return;
           host.appendChild(canvas);
@@ -62,7 +61,7 @@ function PdfPages({ src }: { src: string }) {
     <div className="t-resume-scroll">
       {state === "loading" && (
         <div className="t-resume-status">
-          <span className="t-acc">$ </span>rendering {FILE}
+          <span className="t-acc">$ </span>rendering {file}
           <span className="caret" aria-hidden />
         </div>
       )}
@@ -70,7 +69,7 @@ function PdfPages({ src }: { src: string }) {
         <div className="t-resume-status">
           <span className="t-err">couldn't render the preview here.</span>{" "}
           <a href={src} target="_blank" rel="noopener noreferrer" className="t-link">
-            open {FILE} ↗
+            open {file} ↗
           </a>
         </div>
       )}
@@ -81,9 +80,11 @@ function PdfPages({ src }: { src: string }) {
 
 export function ResumeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode | null>(null);
+  const [key, setKey] = useState<DocKey>("resume");
   const [closing, setClosing] = useState(false);
 
-  const show = useCallback(() => {
+  const show = useCallback((doc: DocKey = "resume") => {
+    setKey(doc);
     setClosing(false);
     setMode(canEmbedPdf() ? "iframe" : "pages");
   }, []);
@@ -119,11 +120,12 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
     };
   }, [open, close, finishClose]);
 
+  const d = DOCS[key];
   return (
     <ResumeCtx.Provider value={show}>
       {children}
       {mode && (
-        <div className={`t-resume is-${mode} ${closing ? "is-closing" : ""}`} onClick={close} role="dialog" aria-modal aria-label="Resume">
+        <div className={`t-resume is-${mode} ${closing ? "is-closing" : ""}`} onClick={close} role="dialog" aria-modal aria-label={d.label}>
           <div className="t-resume-win" onClick={(e) => e.stopPropagation()}>
             <div className="t-resume-bar">
               <span className="t-dots" aria-hidden>
@@ -133,34 +135,34 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
               </span>
               <span className="t-resume-title">
                 <span className="t-dim">~/</span>
-                {FILE}
+                {d.file}
               </span>
               <span className="t-resume-actions">
                 {mode === "iframe" && (
                   <>
-                    <a href={LINKS.resume} download={FILE} className="t-link">
+                    <a href={d.href} download={d.href.slice(1)} className="t-link">
                       download ↓
                     </a>
-                    <a href={LINKS.resume} target="_blank" rel="noopener noreferrer" className="t-link">
+                    <a href={d.href} target="_blank" rel="noopener noreferrer" className="t-link">
                       open ↗
                     </a>
                   </>
                 )}
-                <button onClick={close} className="t-link" aria-label="Close resume">
+                <button onClick={close} className="t-link" aria-label={`Close ${d.label.toLowerCase()}`}>
                   [esc]
                 </button>
               </span>
             </div>
             {mode === "iframe" ? (
-              <iframe src={`${LINKS.resume}#view=FitH&toolbar=0&navpanes=0`} title="Syed Darain Hyder Kazmi, resume" />
+              <iframe key={key} src={`${d.href}#view=FitH&toolbar=0&navpanes=0`} title={`Syed Darain Hyder Kazmi, ${d.label.toLowerCase()}`} />
             ) : (
               <>
-                <PdfPages src={LINKS.resume} />
+                <PdfPages key={key} src={d.href} file={d.file} label={d.label} />
                 <div className="t-resume-foot">
-                  <a href={LINKS.resume} download={FILE} className="t-btn is-primary">
+                  <a href={d.href} download={d.href.slice(1)} className="t-btn is-primary">
                     download ↓
                   </a>
-                  <a href={LINKS.resume} target="_blank" rel="noopener noreferrer" className="t-btn">
+                  <a href={d.href} target="_blank" rel="noopener noreferrer" className="t-btn">
                     open ↗
                   </a>
                 </div>

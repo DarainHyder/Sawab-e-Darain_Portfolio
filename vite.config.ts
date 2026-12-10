@@ -5,6 +5,8 @@ import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  // shown in the hero boot line, e.g. v2026.12
+  define: { __BUILD_VERSION__: JSON.stringify(new Date().toISOString().slice(0, 7).replace("-", ".")) },
   server: {
     host: "::",
     port: 8080,

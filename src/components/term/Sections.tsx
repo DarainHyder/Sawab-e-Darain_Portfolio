@@ -1,17 +1,26 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
-import profileImage from "@/assets/sawabedararin.jpg";
-import { ABOUT, CERTS, HACKATHON, PROJECTS, REVIEWS, STACK, TOOLS, WORK } from "./data";
-import { Scramble, hash7, useInView } from "./fx";
+import profileImage from "@/assets/sawabedararin.webp";
+import { ABOUT, AWARDS, CERTS, CERTS_FEATURED, PROJECTS, RESEARCH, STACK, WORK } from "./data";
+import { hash7 } from "./fx";
 import { Out, Section } from "./Section";
 import { COVERS } from "./Covers";
+
+/** Terminal-style status for unfinished work, e.g. "[ .. ] in progress". */
+function InProgress() {
+  return (
+    <span className="t-wip">
+      <span aria-hidden>[ .. ]</span> in progress
+    </span>
+  );
+}
 
 function ProjectCover({ p, lazy = true }: { p: (typeof PROJECTS)[number]; lazy?: boolean }) {
   if (p.cover) {
     const Cover = COVERS[p.cover];
     return <Cover />;
   }
-  return <img src={p.image} alt={`${p.title}: live app`} loading={lazy ? "lazy" : undefined} />;
+  return <img src={p.image} alt={`Screenshot of the ${p.title} live app`} loading={lazy ? "lazy" : undefined} />;
 }
 
 export function About() {
@@ -46,7 +55,7 @@ export function About() {
                 <span className="t-dim">darain.jpg</span>
               </div>
               <div className="t-photo">
-                <img src={profileImage} alt="Darain Hyder" loading="lazy" />
+                <img src={profileImage} alt="Portrait of Darain Hyder" loading="lazy" />
               </div>
             </Out>
             <Out i={2} className="t-json" as="div">
@@ -68,43 +77,28 @@ export function About() {
   );
 }
 
-const BAR = 20;
 export function Stack() {
   return (
-    <Section id="stack" index="02" cmd="tree ~/stack --level" title="stack" ext="/">
+    <Section id="stack" index="02" cmd="tree ~/stack" title="stack" ext="/">
       <div className="t-stack">
         {STACK.map((g, gi) => (
           <Out key={g.group} i={gi} className="t-stack-group">
-            <div className="t-stack-dir">
-              <span className="t-acc">▸</span> {g.group}/
-            </div>
+            <h3 className="t-stack-dir">
+              <span className="t-acc" aria-hidden>▸ </span>
+              {g.group}
+              <span aria-hidden>/</span>
+            </h3>
             <ul>
-              {g.items.map((s, si) => {
-                const filled = Math.round((s.level / 100) * BAR);
-                return (
-                  <li key={s.name}>
-                    <span className="t-faint">{si === g.items.length - 1 ? "└── " : "├── "}</span>
-                    <span className="t-stack-name">{s.name}</span>
-                    <span className="t-bar-track" aria-hidden>
-                      <span className="t-faint">{"░".repeat(BAR)}</span>
-                      <span className="t-bar-fill" style={{ ["--d" as string]: `${gi * 120 + si * 60}ms` }}>
-                        {"█".repeat(filled)}
-                      </span>
-                    </span>
-                    <span className="t-stack-lvl">{s.level}</span>
-                  </li>
-                );
-              })}
+              {g.items.map((name, si) => (
+                <li key={name}>
+                  <span className="t-faint" aria-hidden>{si === g.items.length - 1 ? "└── " : "├── "}</span>
+                  <span className="t-stack-name">{name}</span>
+                </li>
+              ))}
             </ul>
           </Out>
         ))}
       </div>
-      <Out i={4} className="t-tools">
-        <span className="t-dim">also:</span>
-        {TOOLS.map((t) => (
-          <span key={t} className="t-tag">{t}</span>
-        ))}
-      </Out>
     </Section>
   );
 }
@@ -120,10 +114,10 @@ export function Work() {
             </div>
             <div className="t-log-body">
               <div className="t-log-meta">
-                <span className="t-hash">{hash7(w.role + w.company + w.period)}</span>
-                {i === 0 && <span className="t-headref">(HEAD → {"current" in w && w.current ? "current" : "latest"})</span>}
+                <span className="t-hash" aria-hidden>{hash7(w.role + w.company + w.period)}</span>
+                {i === 0 && <span className="t-headref" aria-hidden>(HEAD → current)</span>}
                 <span className="t-dim">{w.period}</span>
-                {"current" in w && w.current ? (
+                {w.current ? (
                   <span className="t-live">
                     <i aria-hidden /> now
                   </span>
@@ -136,6 +130,7 @@ export function Work() {
               </h3>
               <div className="t-faint t-log-loc">{w.location}</div>
               <p className="t-p">{w.description}</p>
+              {w.earlier && <p className="t-log-earlier t-dim">{w.earlier}</p>}
             </div>
           </Out>
         ))}
@@ -144,13 +139,45 @@ export function Work() {
   );
 }
 
+export function Research() {
+  return (
+    <Section id="research" index="04" cmd="cat ./research/*.md" title="research" ext=".md">
+      <div className="t-research">
+        {RESEARCH.map((r, i) => (
+          <Out key={r.title} i={i} as="article" className="t-research-item">
+            <div className="t-log-meta">
+              <span className="t-dim">{r.period}</span>
+              <span className="t-dim">· {r.detail}</span>
+            </div>
+            <h3 className="t-log-title">
+              {r.title} <span className="t-dim">@</span> <span className="t-acc">{r.org}</span>
+            </h3>
+            <p className="t-p">{r.description}</p>
+            <div className="t-tags">
+              {r.tech.map((t) => (
+                <span key={t} className="t-tag">{t}</span>
+              ))}
+            </div>
+            {r.link && (
+              <div className="t-actions">
+                <a href={r.link.href} target="_blank" rel="noopener noreferrer" className="t-btn is-primary">
+                  {r.link.label} ↗
+                </a>
+              </div>
+            )}
+          </Out>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 export function Projects() {
   const [open, setOpen] = useState<number | null>(0);
   const [hover, setHover] = useState<number | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
-  // the cursor preview is portaled to <body>, which only exists in the browser
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  // the cursor preview is portaled to <body> and mounted on the first hover, so touch devices never build it
+  const [previewOn, setPreviewOn] = useState(false);
 
   const onMove = (e: MouseEvent) => {
     const el = previewRef.current;
@@ -158,7 +185,7 @@ export function Projects() {
   };
 
   return (
-    <Section id="projects" index="04" cmd="ls -la ./projects" title="projects" ext="/">
+    <Section id="projects" index="05" cmd="ls -la ./projects" title="projects" ext="/">
       <Out i={0} className="t-ls-head">
         <span className="t-faint">total {PROJECTS.length}</span>
       </Out>
@@ -170,12 +197,18 @@ export function Projects() {
               <button
                 className="t-ls-row"
                 onClick={() => setOpen(isOpen ? null : i)}
-                onMouseEnter={() => setHover(i)}
+                onMouseEnter={() => {
+                  setPreviewOn(true);
+                  setHover(i);
+                }}
                 aria-expanded={isOpen}
               >
                 <span className="t-faint t-perm">drwxr-xr-x</span>
                 <span className="t-dim">{String(i + 1).padStart(2, "0")}</span>
-                <span className="t-ls-name">{p.slug}/</span>
+                <span className="t-ls-cell">
+                  <span className="t-ls-name">{p.slug}/</span>
+                  {p.status === "in-progress" && <InProgress />}
+                </span>
                 <span className="t-ls-tech t-faint">{p.tech.slice(0, 3).join(" · ")}</span>
                 <span className="t-ls-toggle t-dim">{isOpen ? "−" : "+"}</span>
               </button>
@@ -183,30 +216,50 @@ export function Projects() {
                 <div className="t-ls-detail-inner">
                   <div className="t-ls-grid">
                     <div>
-                      <h3 className="t-ls-title">{p.title}</h3>
+                      <h3 className="t-ls-title">
+                        {p.title}
+                        {p.status === "in-progress" && <InProgress />}
+                      </h3>
                       <p className="t-p">{p.description}</p>
                       <div className="t-tags">
                         {p.tech.map((t) => (
                           <span key={t} className="t-tag">{t}</span>
                         ))}
                       </div>
+                      {p.hard && (
+                        <details className="t-hard">
+                          <summary>
+                            <span className="t-acc" aria-hidden>## </span>what was hard
+                          </summary>
+                          <p className="t-p">{p.hard}</p>
+                        </details>
+                      )}
                       <div className="t-actions">
-                        <a href={p.live} target="_blank" rel="noopener noreferrer" className="t-btn is-primary">
-                          ./run live ↗
-                        </a>
-                        <a href={p.code} target="_blank" rel="noopener noreferrer" className="t-btn">
+                        {p.live && !p.status && (
+                          <a href={p.live} target="_blank" rel="noopener noreferrer" className="t-btn is-primary">
+                            ./run live ↗
+                          </a>
+                        )}
+                        <a href={p.code} target="_blank" rel="noopener noreferrer" className={`t-btn ${p.live && !p.status ? "" : "is-primary"}`}>
                           git clone ↗
                         </a>
                       </div>
                     </div>
-                    <a href={p.live} target="_blank" rel="noopener noreferrer" className="t-shot" tabIndex={-1}>
+                    <a
+                      href={p.live ?? p.code}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="t-shot"
+                      tabIndex={-1}
+                      aria-label={p.live ? `Open ${p.title} live app` : `Open ${p.title} on GitHub`}
+                    >
                       <span className="t-shot-bar" aria-hidden>
                         <span className="t-dots">
                           <i />
                           <i />
                           <i />
                         </span>
-                        <span className="t-shot-url">{p.live.replace(/^https:\/\/|\/$/g, "")}</span>
+                        <span className="t-shot-url">{(p.live ?? p.code).replace(/^https:\/\/|\/$/g, "")}</span>
                       </span>
                       <span className="t-shot-img">
                         {isOpen && <ProjectCover p={p} />}
@@ -221,12 +274,12 @@ export function Projects() {
       </ul>
       <Out i={PROJECTS.length + 1} className="t-more">
         <a href="https://github.com/DarainHyder" target="_blank" rel="noopener noreferrer" className="t-link">
-          more on github.com/DarainHyder ↗
+          more on github -&gt;
         </a>
       </Out>
 
       {/* portaled: the section's scroll transform would otherwise trap position:fixed */}
-      {mounted &&
+      {previewOn &&
         createPortal(
           <div ref={previewRef} className={`t-preview ${hover !== null && hover !== open ? "is-on" : ""}`} aria-hidden>
             {PROJECTS.map((p, i) => (
@@ -241,152 +294,40 @@ export function Projects() {
   );
 }
 
-export function Reviews() {
-  const [idx, setIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const { ref, inView } = useInView<HTMLDivElement>(0.3);
-
-  useEffect(() => {
-    if (!inView || paused) return;
-    const t = setTimeout(() => setIdx((i) => (i + 1) % REVIEWS.length), 7000);
-    return () => clearTimeout(t);
-  }, [idx, inView, paused]);
-
-  const r = REVIEWS[idx];
+export function Awards() {
   return (
-    <Section id="reviews" index="06" cmd="tail -f reviews.log" title="reviews" ext=".log">
-      <div ref={ref} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-        <Out i={0} className="t-review">
-          <div className="t-review-meta">
-            <span className="t-ok">[info]</span>
-            <span className="t-dim">project=</span>
-            <span>{r.project}</span>
-            <span className="t-dim">rating=</span>
-            <span className="t-acc">★★★★★</span>
-          </div>
-          <blockquote className="t-review-text">
-            <span className="t-faint">“</span>
-            <Scramble key={idx} text={r.text} active={inView} duration={900} />
-            <span className="t-faint">”</span>
-          </blockquote>
-          <div className="t-review-who">
-            <span className="t-faint">-- </span>
-            {r.name}
-            <span className="t-dim"> · {r.role}</span>
-          </div>
-        </Out>
-        <Out i={1} className="t-review-nav">
-          <button onClick={() => setIdx((i) => (i - 1 + REVIEWS.length) % REVIEWS.length)} aria-label="Previous review">
-            ← prev
-          </button>
-          <span className="t-review-dots">
-            {REVIEWS.map((_, i) => (
-              <button key={i} onClick={() => setIdx(i)} className={i === idx ? "is-on" : ""} aria-label={`Review ${i + 1}`} />
-            ))}
-          </span>
-          <button onClick={() => setIdx((i) => (i + 1) % REVIEWS.length)} aria-label="Next review">
-            next →
-          </button>
-        </Out>
-        <Out i={2} className="t-stats">
-          {[
-            ["satisfaction", "100%"],
-            ["projects", "8+"],
-            ["avg_rating", "5.0"],
-            ["industries", "3+"],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <span className="t-stat-v">{v}</span>
-              <span className="t-dim">{k}</span>
-            </div>
-          ))}
-        </Out>
-      </div>
-    </Section>
-  );
-}
-
-export function Hackathon() {
-  const h = HACKATHON;
-  return (
-    <Section id="hackathon" index="05" cmd="cat ./hackathon/kisaankhata.md" title="hackathon" ext=".md">
-      <div className="t-hack-head">
-        <div>
-          <Out i={0} className="t-hack-badge">
-            <span className="t-ok">[ {h.result.toLowerCase()} ]</span>
-            <span className="t-dim">{h.event}</span>
-          </Out>
-          <Out i={1}>
-            <h3 className="t-hack-title">{h.project}</h3>
-            <p className="t-p t-hack-tagline">{h.tagline}</p>
-          </Out>
-          <Out i={2} className="t-hack-meta">
-            <span className="t-dim">track</span>
-            <span>{h.track}</span>
-            <span className="t-dim">final</span>
-            <span>
-              {h.date} · {h.venue}
+    <Section id="awards" index="06" cmd="cat awards.log" title="awards" ext=".log">
+      <ul className="t-awards">
+        {AWARDS.map((a, i) => (
+          <Out key={a.title} i={i} as="li" className="t-award">
+            <span className="t-ok" aria-hidden>[ ok ]</span>
+            <span className="t-award-body">
+              <span className="t-award-title">{a.title}</span>
+              <span className="t-dim">{a.detail}</span>
+              {a.links && (
+                <span className="t-award-links">
+                  {a.links.map((l) => (
+                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="t-link t-small">
+                      {l.label}
+                    </a>
+                  ))}
+                </span>
+              )}
             </span>
+            <span className="t-dim t-award-date">{a.date}</span>
           </Out>
-          <Out i={3} className="t-actions">
-            <a href={h.live} target="_blank" rel="noopener noreferrer" className="t-btn is-primary">
-              ./run live ↗
-            </a>
-            <a href={h.code} target="_blank" rel="noopener noreferrer" className="t-btn">
-              git clone ↗
-            </a>
-            <a href={h.verify} target="_blank" rel="noopener noreferrer" className="t-btn">
-              verify certificate ↗
-            </a>
-          </Out>
-        </div>
-
-        <Out i={2}>
-          <a href={h.live} target="_blank" rel="noopener noreferrer" className="t-shot" tabIndex={-1}>
-            <span className="t-shot-bar" aria-hidden>
-              <span className="t-dots">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="t-shot-url">{h.live.replace(/^https:\/\/|\/$/g, "")}</span>
-            </span>
-            <span className="t-shot-img">
-              <img src={h.image} alt={`${h.project}: live app`} loading="lazy" />
-            </span>
-          </a>
-          <a href={h.certificate} target="_blank" rel="noopener noreferrer" className="t-link t-small t-hack-cert">
-            view certificate.pdf ↗
-          </a>
-        </Out>
-      </div>
-
-      <div className="t-hack-cols">
-        <Out i={4}>
-          <h3 className="t-h3"><span className="t-faint">## </span>what it does</h3>
-          <ul className="t-hack-list">
-            {h.features.map(([k, v], i) => (
-              <li key={k}>
-                <span className="t-faint">{i === h.features.length - 1 ? "└── " : "├── "}</span>
-                <span className="t-hack-key">{k}</span>
-                <span className="t-dim">{v}</span>
-              </li>
-            ))}
-          </ul>
-        </Out>
-        <Out i={5}>
-          <h3 className="t-h3"><span className="t-faint">## </span>the hard part</h3>
-          <p className="t-p">{h.struggle}</p>
-        </Out>
-      </div>
+        ))}
+      </ul>
     </Section>
   );
 }
 
 export function Certs() {
+  const [all, setAll] = useState(false);
+  const shown = all ? CERTS : CERTS.slice(0, CERTS_FEATURED);
   return (
-    <Section id="certs" index="07" cmd="ls -t ./certs" title="certs" ext="/">
-      <div className="t-table">
+    <Section id="certs" index="07" cmd="ls -t ./certs" title="certificates" ext="/">
+      <div className="t-table" id="cert-list">
         <Out i={0} className="t-tr t-th">
           <span>date</span>
           <span>title</span>
@@ -394,8 +335,8 @@ export function Certs() {
           <span className="t-hide-sm">scope</span>
           <span />
         </Out>
-        {CERTS.map((c, i) => (
-          <Out key={c.title} i={i + 1} className="t-tr">
+        {shown.map((c, i) => (
+          <Out key={c.title} i={Math.min(i, CERTS_FEATURED) + 1} className="t-tr">
             <span className="t-dim">{c.date}</span>
             <span className="t-cert-title">
               {c.title}
@@ -404,16 +345,21 @@ export function Certs() {
             <span className="t-dim t-hide-sm">{c.issuer}</span>
             <span className={`t-hide-sm ${c.scope === "national final" ? "t-acc" : "t-dim"}`}>{c.scope}</span>
             <span className="t-cert-links">
-              <a href={c.file} target="_blank" rel="noopener noreferrer" className="t-link">
+              <a href={c.file} target="_blank" rel="noopener noreferrer" className="t-link" aria-label={`${c.title} certificate (PDF)`}>
                 pdf
               </a>
-              <a href={c.url} target="_blank" rel="noopener noreferrer" className="t-link">
+              <a href={c.url} target="_blank" rel="noopener noreferrer" className="t-link" aria-label={`Verify ${c.title}`}>
                 verify ↗
               </a>
             </span>
           </Out>
         ))}
       </div>
+      <Out i={CERTS_FEATURED + 1} className="t-more">
+        <button className="t-link" onClick={() => setAll((v) => !v)} aria-expanded={all} aria-controls="cert-list">
+          {all ? "show fewer" : `show all (${CERTS.length})`}
+        </button>
+      </Out>
     </Section>
   );
 }

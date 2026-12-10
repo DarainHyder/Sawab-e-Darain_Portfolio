@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { LINKS, PROJECTS, SECTIONS } from "./data";
-import { Scramble, clamp01, prefersReducedMotion, setVar, useScrollFx } from "./fx";
+import { Scramble, clamp01, setVar, useScrollFx } from "./fx";
 import { useGo } from "./Transition";
 import { useResume } from "./Resume";
 
 const BOOT: ReactNode[] = [
-  <>booting <b>darain.sh</b> <span className="t-dim">v2026.09</span></>,
+  <>booting <b>darain.sh</b> <span className="t-dim">v{__BUILD_VERSION__}</span></>,
   <><span className="t-ok">[ ok ]</span> loading models <span className="t-faint">.......</span> pytorch · sklearn · hf</>,
   <><span className="t-ok">[ ok ]</span> mounting /projects <span className="t-faint">...</span> {PROJECTS.length} found</>,
   <><span className="t-ok">[ ok ]</span> status <span className="t-faint">...............</span> available for work + freelance</>,
@@ -17,12 +17,13 @@ const COMMANDS: Record<string, string> = {
   stack: "tools & skills",
   work: "experience",
   projects: "things i've built",
-  hackathon: "kisaankhata, national final",
-  reviews: "what people say",
+  research: "uoft ai + final year project",
+  awards: "awards & recognition",
   certs: "certifications",
   contact: "get in touch",
   hire: "hire me freelance",
-  resume: "view my resume",
+  resume: "view my resume (1 page)",
+  cv: "view my academic cv (2 pages)",
   github: "open github",
   linkedin: "open linkedin",
   clear: "clear the screen",
@@ -33,7 +34,8 @@ type Line = { kind: "in" | "out" | "err"; text: ReactNode };
 export function Hero() {
   const go = useGo();
   const showResume = useResume();
-  const [booted, setBooted] = useState(0);
+  // the boot lines are pure CSS (under 1 s); `ready` only starts the name's decode once hydrated
+  const [ready, setReady] = useState(false);
   const [value, setValue] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
   const [hist, setHist] = useState<string[]>([]);
@@ -49,13 +51,7 @@ export function Hero() {
     setVar(el, "--x", clamp01((vh * 0.9 - el.getBoundingClientRect().bottom) / (vh * 0.6)));
   });
 
-  useEffect(() => {
-    if (booted >= BOOT.length) return;
-    if (prefersReducedMotion()) return setBooted(BOOT.length);
-    const t = setTimeout(() => setBooted((b) => b + 1), booted === 0 ? 250 : 170);
-    return () => clearTimeout(t);
-  }, [booted]);
-  const ready = booted >= BOOT.length;
+  useEffect(() => setReady(true), []);
 
   // "/" focuses the prompt from anywhere
   useEffect(() => {
@@ -95,8 +91,12 @@ export function Hero() {
     if (cmd === "whoami") return print({ kind: "out", text: "syed darain hyder kazmi · ai/ml engineer · islamabad" });
     if (cmd.startsWith("sudo")) return print({ kind: "err", text: "nice try. permission denied." });
     if (cmd === "resume" || cmd === "cat resume.pdf" || cmd === "resume.pdf") {
-      showResume();
+      showResume("resume");
       return print({ kind: "out", text: "opening resume.pdf …" });
+    }
+    if (cmd === "cv" || cmd === "cat cv.pdf" || cmd === "cv.pdf") {
+      showResume("cv");
+      return print({ kind: "out", text: "opening cv.pdf …" });
     }
     if (cmd === "hire") {
       const hire: [string, string, string][] = [
@@ -168,23 +168,27 @@ export function Hero() {
     <section className="t-hero" id="top" ref={heroRef}>
       <div className="t-hero-inner">
         <div className="t-boot" aria-hidden>
-          {BOOT.slice(0, booted).map((l, i) => (
-            <div key={i} className="t-boot-line">{l}</div>
+          {BOOT.map((l, i) => (
+            <div key={i} className="t-boot-line" style={{ ["--i" as string]: i }}>{l}</div>
           ))}
         </div>
 
-        <div className={`t-hero-main ${ready ? "is-ready" : ""}`}>
+        <div className="t-hero-main">
           <div className="t-prompt">
             <span className="t-path">~</span>
             <span className="t-acc"> $ </span>whoami
           </div>
           <h1 className="t-name">
-            <Scramble text="Darain Hyder" active={ready} duration={900} split={1.7} />
+            <Scramble text="Darain Hyder" label="Darain Hyder, AI Engineer" active={ready} duration={600} split={1.7} />
             <span className="t-name-caret" aria-hidden />
           </h1>
           <p className="t-lede">
             <span className="t-acc">AI engineer</span> building agentic AI, LLM apps and production ML systems.
             <br className="hidden sm:block" /> Multi-agent workflows, RAG and computer vision, from Islamabad.
+          </p>
+          <p className="t-cred">
+            <span className="t-ok">[ ok ]</span> AI/ML Engineer @ Syvyo <span className="t-faint">·</span> UofT AI research{" "}
+            <span className="t-faint">·</span> National finalist, Alibaba Cloud AI Hackathon
           </p>
 
           <div className="t-shell" onClick={() => inputRef.current?.focus()}>
@@ -229,7 +233,7 @@ export function Hero() {
           </div>
 
           <div className="t-quick">
-            <button className="t-btn is-primary t-resume-cta" onClick={showResume}>
+            <button className="t-btn is-primary t-resume-cta" onClick={() => showResume("resume")}>
               <span className="t-resume-cta-icon" aria-hidden>▤</span> view resume
             </button>
             {["projects", "work", "contact", "hire"].map((k) => (
